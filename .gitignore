@@ -1,0 +1,42 @@
+# Terraform working files
+**/.terraform/*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+
+# State (can contain secrets in plain text)
+*.tfstate
+*.tfstate.*
+
+# Saved plans (can contain secrets)
+*.tfplan
+tfplan
+
+# Variable files (may hold secrets, domains, account details)
+*.tfvars
+
+# Local overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Keys and credentials
+*.pem
+*.key
+*.ppk
+id_rsa*
+.env
+.env.*
+.aws/
+credentials
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+
+.terraform
+.terraform.lock.hcl
