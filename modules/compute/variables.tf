@@ -27,6 +27,11 @@ variable "public_subnet_ids" {
     type = list(string)
 }
 
+variable "private_subnet_ids" {
+    description = "This helps to pass VPC id from network module."
+    type = list(string)
+}
+
 variable "app_port" {
     description = "This helps to configure a variable port for the target groups."
     type = number  
@@ -53,6 +58,18 @@ variable "app_tier_sg_id" {
 
 variable "instance_type" {
     description = "This is the instance type used for creating instance."
+    type = string
+  
+}
+
+variable "volume_size" {
+    description = "This is the volume size of the instances from dev/prd."
+    type = number
+  
+}
+
+variable "volume_type" {
+    description = "This is the volume type of the instances from dev/prd."
     type = string
   
 }

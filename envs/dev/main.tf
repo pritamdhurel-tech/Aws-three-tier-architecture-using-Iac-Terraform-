@@ -1,20 +1,3 @@
-# Use a data source instead of hardcoding AMI IDs.
-# AMI IDs differ by region and change over time — a data source
-# always fetches the latest available image automatically.
-# data "aws_ami" "ubuntu" {
-#   owners      = ["099720109477"]
-#   most_recent = true
-
-#   filter {
-#     name   = "name"
-#     values = ["ubuntu/images/hvm-ssd/*amd64*"]
-#   }
-
-#   filter {
-#     name   = "state"
-#     values = ["available"]
-#   }
-# }
 
 # compute
 module "compute" {
@@ -28,6 +11,10 @@ module "compute" {
   app_domain_name = var.aws_domain_name
   app_tier_sg_id = module.security.app_tier_sg_id
   db_secret_arn = module.database.db_secret_arn
+  private_subnet_ids = module.network.private_subnet_ids
+  instance_type = var.instance_type
+  volume_size = var.volume_size
+  volume_type = var.volume_type
     
 }
 

@@ -36,3 +36,20 @@ variable "availability_zones" {
     type = list(string)
   
 }
+
+variable "instance_type" {
+    description = "This is the type of instance."
+    type = string
+}
+
+variable "volume_size" {
+    description = "This is the volume size of the instances from dev/prd."
+    type = number
+  
+}
+
+variable "volume_type" {
+    description = "This is the volume type of the instances from dev/prd."
+    type = string
+  
+}

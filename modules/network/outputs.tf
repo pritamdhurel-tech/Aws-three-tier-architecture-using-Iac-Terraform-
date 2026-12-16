@@ -22,3 +22,9 @@ output "public_subnet_ids" {
     description = "This helps to transfer public subnet ids from network module to others modules."
   
 }
+
+output "private_subnet_ids" {
+    value = aws_subnet.myPrivateSubnets[*].id
+    description = "This helps to transfer private subnet ids from network module to others modules."
+  
+}
