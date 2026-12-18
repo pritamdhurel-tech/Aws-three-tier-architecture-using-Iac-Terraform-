@@ -41,12 +41,13 @@ resource "aws_launch_template" "applicationTemplate" {
     update_default_version = true
 
     iam_instance_profile {
-      name = aws_iam_instance_profile.app.name
+      name = aws_iam_instance_profile.appProfile.name
     }
 
-    user_data = filebase64(
-        "${path.module}/scripts/install_docker.sh"
-    )
+    user_data = base64encode(join("\n", [
+      file("${path.module}/scripts/install_nginx.sh"),
+      file("${path.module}/scripts/install_docker.sh")
+    ]))
 
     # monitoring {
     #   enabled = true

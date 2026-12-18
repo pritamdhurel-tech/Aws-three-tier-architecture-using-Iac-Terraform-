@@ -13,7 +13,7 @@ resource "aws_vpc" "myProject-vpc" {
 }
 
 
-# public subnet 
+# public subnet for NAT gateways and load balancer.
 
 resource "aws_subnet" "myPublicSubnets" {
     count = length(var.public_subnets_cidrs)
@@ -30,7 +30,7 @@ resource "aws_subnet" "myPublicSubnets" {
   
 }
 
-# private subnet 
+# private subnet for Application Tier
 
 resource "aws_subnet" "myPrivateSubnets" {
     count = length(var.private_subnets_cidrs)
@@ -43,6 +43,22 @@ resource "aws_subnet" "myPrivateSubnets" {
 
     tags = {
       Name = "${var.env}-Private-subnet-${count.index + 1}"
+    }
+  
+}
+
+# private subnet for Application Tier
+resource "aws_subnet" "myDatabaseSubnets" {
+    count = length(var.database_subnets_cidrs)
+
+    vpc_id = aws_vpc.myProject-vpc.id
+    cidr_block = var.database_subnets_cidrs[count.index]
+    availability_zone = var.availability_zones[count.index]
+
+    map_public_ip_on_launch = false
+
+    tags = {
+      Name = "${var.env}-Database-subnet-${count.index + 1}"
     }
   
 }
@@ -91,6 +107,7 @@ resource "aws_eip" "myProjectElasticIPs" {
     count = length(var.public_subnets_cidrs)
 
     domain = "vpc"
+    
 
     tags = {
       Name = "${var.env}-My_Project-NAT-eIPs-${count.index + 1}"
@@ -124,7 +141,7 @@ resource "aws_route_table" "myPrivateSubnetRouteTable" {
     vpc_id = aws_vpc.myProject-vpc.id
 
     tags = {
-      Name = "${var.env}-My-Project-Private-Subnet-Route-Table"
+      Name = "${var.env}-My-Project-Private-Subnet-Route-Table-${count.index + 1}"
     }
   
 }
@@ -148,5 +165,28 @@ resource "aws_route_table_association" "privateSubnetAssociation" {
 
     subnet_id = aws_subnet.myPrivateSubnets[count.index].id
     route_table_id = aws_route_table.myPrivateSubnetRouteTable[count.index].id
+
+}
+
+# Route Table of Database subnets
+resource "aws_route_table" "myDatabaseSubnetRouteTable" {
+    count = length(var.database_subnets_cidrs)
+
+    vpc_id = aws_vpc.myProject-vpc.id
+
+    tags = {
+      Name = "${var.env}-My-Project-Database-Subnet-Route-Table-${count.index + 1}"
+    }
+  
+}
+
+
+# Associated Route table with the Database subnets
+
+resource "aws_route_table_association" "databaseSubnetAssociation" {
+    count = length(var.database_subnets_cidrs)
+
+    subnet_id = aws_subnet.myDatabaseSubnets[count.index].id
+    route_table_id = aws_route_table.myDatabaseSubnetRouteTable[count.index].id
 
 }

@@ -30,6 +30,14 @@ systemctl start docker
 
 # Allow ubuntu user to run Docker
 usermod -aG docker ubuntu
+
+# Running the nginx using docker
+docker run -d \
+  --name backend \
+  --restart unless-stopped \
+  -p 8000:80 \
+  nginx
+
 EOF
 
 

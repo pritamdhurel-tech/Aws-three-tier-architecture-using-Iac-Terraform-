@@ -14,3 +14,9 @@ output "app_tier_sg_id" {
     description = "This helps to export app tier security ids."
   
 }
+
+output "database_tier_sg_id" {
+    value = aws_security_group.my-Database-Security-Group.id
+    description = "This helps to export database tier security ids."
+  
+}

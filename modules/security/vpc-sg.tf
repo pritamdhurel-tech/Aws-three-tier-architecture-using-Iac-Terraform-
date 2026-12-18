@@ -17,13 +17,7 @@ resource "aws_security_group" "my-Alb-Security-Group" {
 
     }
 
-    # egress {
-    #     from_port = var.app_port
-    #     to_port = var.app_port
-    #     protocol = "tcp"
-    #     description = "Forward API traffic from cloudfront to backend."
-    #     security_groups = [aws_security_group.my-Instance-Security-Group.id]
-    # }
+    # egress is handle separately because it take application security group id which is not created yet so it introduce the issue so separate egress rule is used to configure it.
 
     tags = {
       Name = "${var.env}-My-Project-Application-load-balancing-Security-Group"
@@ -40,14 +34,13 @@ resource "aws_security_group" "my-Instance-Security-Group" {
     vpc_id = var.aws_vpc_id
 
     # inbound rules
-    ingress {
-        from_port = var.app_port
-        to_port = var.app_port
-        protocol = "tcp"
-        description = "TO allow inbound communication from ALB security group."
-        security_groups = ["0.0.0.0/0"]
-        # security_groups = var.cloudfront_ip
-    }
+    # ingress {
+    #     from_port = var.app_port
+    #     to_port = var.app_port
+    #     protocol = "tcp"
+    #     description = "TO allow inbound communication from ALB security group."
+    #     security_groups = var.cloudfront_ip
+    # }
 
     # outbound rules
     egress {
@@ -59,13 +52,8 @@ resource "aws_security_group" "my-Instance-Security-Group" {
 
     }
 
-    # egress {
-    #     from_port = 5432
-    #     to_port = 5432
-    #     protocol = "tcp"
-    #     description = "This helps to allow outbound communication to database tier"
-    #     security_groups = aws_security_group.my-Database-Security-Group.id
-    # }
+    # same reason to remove egress for db in separate resource block.
+
 
     tags = {
       Name = "${var.env}-My-Project-Application-Tier-Security-Group"
@@ -80,13 +68,7 @@ resource "aws_security_group" "my-Database-Security-Group" {
     vpc_id = var.aws_vpc_id
 
     # inbound rules
-    # ingress {
-    #     from_port = 5432
-    #     to_port = 5432
-    #     protocol = "tcp"
-    #     description = "TO allow inbound communication from application security group."
-    #     security_groups = aws_security_group.my-Instance-Security-Group.id
-    # }
+    # same reason to remove ingress for app instance in separate resource block.
 
     # outbound/egress rules doesn't need because the database tier will not initiate any outgoing connections. 
 
@@ -133,3 +115,4 @@ resource "aws_vpc_security_group_egress_rule" "albEgressRule" {
     description = "Forward API traffic from cloudfront to backend."
   
 }
+

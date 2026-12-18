@@ -53,3 +53,8 @@ variable "volume_type" {
     type = string
   
 }
+
+variable "database_subnets_cidrs" {
+    description = "This is the cidr block for database subnets."
+    type = list(string)
+}

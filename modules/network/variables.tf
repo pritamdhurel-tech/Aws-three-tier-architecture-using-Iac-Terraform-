@@ -56,6 +56,20 @@ variable "private_subnets_cidrs" {
   }
   
 }
+
+# Database Subnets 
+variable "database_subnets_cidrs" {
+  description = "This is the collection of cidrs for database subnets by the envs/dev"
+  type = list(string)
+
+  validation {
+    condition =  length(var.database_subnets_cidrs) == length(var.availability_zones)
+    error_message = "Please, give me exactly one database subnet per availability zone !"
+  }
+  
+}
+
+
 # variable "instance_type" {
 #     description = "This is the instance type that will be deployed on the server"
 #     type = string
@@ -90,5 +104,6 @@ variable "vpc_cidr_block" {
     }
   
 }
+
 
 

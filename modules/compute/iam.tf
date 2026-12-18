@@ -39,28 +39,28 @@ resource "aws_iam_role_policy_attachment" "ssm-policy" {
   
 }
 
-# DynamoDB read DB secret policy
-resource "aws_iam_role_policy" "read_db_secret" {
-    name = "${var.env}-read-db-secret"
+# # DynamoDB read DB secret policy
+# resource "aws_iam_role_policy" "read_db_secret" {
+#     name = "${var.env}-read-db-secret"
 
-    role = aws_iam_role.ec2Instance-role.id
+#     role = aws_iam_role.ec2Instance-role.id
 
-    policy = jsonencode({
-        Version = "2012-10-17"
+#     policy = jsonencode({
+#         Version = "2012-10-17"
 
-        Statement = [
-            {
-                Effect = "Allow"
+#         Statement = [
+#             {
+#                 Effect = "Allow"
 
-                Action = "secretsmanager:GetSecretValue"
-                # Resource = var.db_secret_arn 
-            }
-        ]
-    })
+#                 Action = "secretsmanager:GetSecretValue"
+#                 # Resource = var.db_secret_arn 
+#             }
+#         ]
+#     })
   
-}
+# }
 
-resource "aws_iam_instance_profile" "app" {
+resource "aws_iam_instance_profile" "appProfile" {
     name = "${var.env}-app-profile"
     role = aws_iam_role.ec2Instance-role.name
   

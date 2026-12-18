@@ -44,11 +44,11 @@ variable "app_domain_name" {
 }
 
 
-variable "db_secret_arn" {
-    description = "This is the database secret arn."
-    type = string
+# variable "db_secret_arn" {
+#     description = "This is the database secret arn."
+#     type = string
   
-}
+# }
 
 variable "app_tier_sg_id" {
     description = "Ids of app tier security group."

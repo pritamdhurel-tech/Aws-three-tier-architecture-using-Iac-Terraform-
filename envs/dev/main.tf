@@ -10,7 +10,7 @@ module "compute" {
   app_port = module.security.app_port
   app_domain_name = var.aws_domain_name
   app_tier_sg_id = module.security.app_tier_sg_id
-  db_secret_arn = module.database.db_secret_arn
+  # db_secret_arn 
   private_subnet_ids = module.network.private_subnet_ids
   instance_type = var.instance_type
   volume_size = var.volume_size
@@ -30,6 +30,12 @@ module "security" {
 module "database" {
   source = "../../modules/database"
 
+  env = var.env
+  availability_zones = var.availability_zones
+  # db_secret_arn = 
+  database_subnets_cidrs = var.database_subnets_cidrs
+  database_tier_sg_id = module.security.database_tier_sg_id
+
 }
 
 
@@ -46,6 +52,7 @@ module "network" {
   public_subnets_cidrs = var.public_subnets_cidrs
   private_subnets_cidrs = var.private_subnets_cidrs
   availability_zones = var.availability_zones
+  database_subnets_cidrs = var.database_subnets_cidrs
 
 
 }

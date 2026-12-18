@@ -1,9 +1,9 @@
-# data "aws_acm_certificate" "albCertificate" {
-#     domain = var.app_domain_name
-#     statuses = ["ISSUED"]
-#     most_recent = true
+data "aws_acm_certificate" "albCertificate" {
+    domain = var.app_domain_name
+    statuses = ["ISSUED"]
+    most_recent = true
   
-# }
+}
 
 
 resource "aws_lb" "myProjectLoadBalancer" {
@@ -25,7 +25,7 @@ resource "aws_lb" "myProjectLoadBalancer" {
 resource "aws_lb_target_group" "albTargetGroup" {
     name = "${var.env}-Backend-Target-Group"
     port = var.app_port
-    protocol = "HTTPS"
+    protocol = "HTTP" # connection is already on private network and my app also communicate using http. 
     vpc_id = var.aws_vpc_id
     target_type = "instance"
 
@@ -54,8 +54,8 @@ resource "aws_alb_listener" "myHTTPS" {
     port = 443
     protocol = "HTTPS"
 
-    # certificate_arn = data.aws_acm_certificate.albCertificate
-    # ssl_policy = ""
+    certificate_arn = data.aws_acm_certificate.albCertificate.arn
+    ssl_policy = "ELBSecurityPolicy-TLS13-1-2-2021-06"
 
     default_action {
       type = "forward"
@@ -63,5 +63,23 @@ resource "aws_alb_listener" "myHTTPS" {
     }
 }
 
+# HTTP redirect to HTTPS
+resource "aws_lb_listener" "http-to-https" {
+  load_balancer_arn = aws_lb.myProjectLoadBalancer.arn
+
+  port = 80
+  protocol = "HTTP"
+
+
+  default_action {
+    type = "redirect"
+    redirect {
+      port = "443"
+      protocol = "HTTPS"
+      status_code = "HTTP_301"
+    }
+  }
+  
+}
 
 
