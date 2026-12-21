@@ -11,12 +11,12 @@ variable "env" {
 }
 
 # Database Subnets 
-variable "database_subnets_cidrs" {
+variable "database_subnets_ids" {
   description = "This is the collection of cidrs for database subnets by the envs/dev"
   type = list(string)
 
   validation {
-    condition =  length(var.database_subnets_cidrs) == length(var.availability_zones)
+    condition =  length(var.database_subnets_ids) == length(var.availability_zones)
     error_message = "Please, give me exactly one database subnet per availability zone !"
   }
   

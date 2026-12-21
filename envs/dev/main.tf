@@ -33,7 +33,7 @@ module "database" {
   env = var.env
   availability_zones = var.availability_zones
   # db_secret_arn = 
-  database_subnets_cidrs = var.database_subnets_cidrs
+  database_subnets_ids = module.network.database_subnet_ids
   database_tier_sg_id = module.security.database_tier_sg_id
 
 }

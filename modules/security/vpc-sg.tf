@@ -34,13 +34,7 @@ resource "aws_security_group" "my-Instance-Security-Group" {
     vpc_id = var.aws_vpc_id
 
     # inbound rules
-    # ingress {
-    #     from_port = var.app_port
-    #     to_port = var.app_port
-    #     protocol = "tcp"
-    #     description = "TO allow inbound communication from ALB security group."
-    #     security_groups = var.cloudfront_ip
-    # }
+
 
     # outbound rules
     egress {

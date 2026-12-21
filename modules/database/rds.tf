@@ -2,8 +2,7 @@
 resource "aws_db_subnet_group" "dbSubnetGroup" {
     name = "${var.env}-db-subnet-group"
 
-    subnet_ids = var.database_subnets_cidrs
-
+    subnet_ids = var.database_subnets_ids
     tags = {
       Name = "${var.env}-db-subnet-group"
     }
