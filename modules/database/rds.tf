@@ -1,4 +1,5 @@
 
+# Database Subnet Groups.   -- so the db can choose its tp  from this pool
 resource "aws_db_subnet_group" "dbSubnetGroup" {
     name = "${var.env}-db-subnet-group"
 
@@ -40,7 +41,7 @@ resource "aws_db_instance" "primaryInstance" {
   
 }
 
-# replica 
+# replica block for now its not used as it cost.
 # resource "aws_db_instance" "standbyInstance" {
 #     identifier = "${var.env}-postgres-standby"
 #     replicate_source_db = aws_db_instance.primaryInstance.identifier

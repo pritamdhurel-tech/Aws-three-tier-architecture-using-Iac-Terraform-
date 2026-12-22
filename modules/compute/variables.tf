@@ -43,13 +43,6 @@ variable "app_domain_name" {
   
 }
 
-
-# variable "db_secret_arn" {
-#     description = "This is the database secret arn."
-#     type = string
-  
-# }
-
 variable "app_tier_sg_id" {
     description = "Ids of app tier security group."
     type = string
@@ -70,6 +63,19 @@ variable "volume_size" {
 
 variable "volume_type" {
     description = "This is the volume type of the instances from dev/prd."
+    type = string
+  
+}
+
+# Database
+variable "db_secret_arn" {
+    description = "This is the arn of database"
+    type = string
+  
+}
+
+variable "origin_secret" {
+    description = "This is the secret between alb and cloudfront. "
     type = string
   
 }

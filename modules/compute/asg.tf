@@ -31,7 +31,7 @@ data "aws_ami" "ubuntu" {
   
 }
 
-
+# Launch Templates for Instances.
 resource "aws_launch_template" "applicationTemplate" {
     name = "${var.env}-Application-Tier-Template"
     image_id = data.aws_ami.ubuntu.id # (from data source)
@@ -131,7 +131,7 @@ resource "aws_autoscaling_group" "myProjectAutoScalingGroup" {
 }
 
 
-#
+# Custom CPU configurations
 resource "aws_autoscaling_policy" "desiredCPUCapacity" {
   name = "${var.env}-My-desired-CPU-Capacity"
   autoscaling_group_name = aws_autoscaling_group.myProjectAutoScalingGroup.name

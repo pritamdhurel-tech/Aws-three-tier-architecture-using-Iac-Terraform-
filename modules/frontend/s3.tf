@@ -1,10 +1,10 @@
 # Creating S3 bucket to store pictures and static files.
 resource "aws_s3_bucket" "myModuleBucket" {
-    bucket = "${var.env}-3-Tier-Architecture-static-bucket-223"
+    bucket = "${var.env}-3-tier-architecture-static-bucket-223"
 
 
     tags = {
-      Name = "${var.env}-3-Tier-Architecture-static-bucket-223"
+      Name = "${var.env}-3-tier-architecture-static-bucket-223"
     }
 
 }
@@ -24,12 +24,13 @@ resource "aws_s3_bucket_versioning" "myBucketVersioning" {
   bucket = aws_s3_bucket.myModuleBucket.id
 
   versioning_configuration {
-    status = false
-    # status = true --- for now lets not enable versioning.
+    status = "Disabled"
+    # status = "Enabled" --- for now lets not enable versioning.
   }
   
 }
 
+# Allowing Server side Encryption.
 resource "aws_s3_bucket_server_side_encryption_configuration" "myBucketServerSideEncryption" {
   bucket = aws_s3_bucket.myModuleBucket.id
 
@@ -38,5 +39,13 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "myBucketServerSid
       sse_algorithm = "AES256"
     }
   }
+  
+}
+
+# S3 bucket policy to allow cloudfront access
+resource "aws_s3_bucket_policy" "allowFrontendAccess" {
+  bucket = aws_s3_bucket.myModuleBucket.id
+
+  policy = data.aws_iam_policy_document.frontend_bucket_policy.json
   
 }

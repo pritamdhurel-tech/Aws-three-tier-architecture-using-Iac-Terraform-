@@ -1,4 +1,46 @@
 
+# Cloudfront certification
+resource "aws_acm_certificate" "cloudfront" {
+  provider = aws.cloudfrontRegion
+  domain_name = local.domain
+  validation_method = "DNS"
+  lifecycle {
+    create_before_destroy = true
+  }
+  
+}
+
+resource "aws_route53_record" "cloudfrontValidation" {
+  for_each = {
+    for o in aws_acm_certificate.cloudfront.domain_validation_options : o.domain_name => o
+  }
+
+  zone_id = data.aws_route53_zone.thisZone.zone_id
+  name = each.value.resource_record_name
+  type = each.value.resource_record_type
+  records = [each.value.resource_record_value]
+  ttl = 60
+  allow_overwrite = true
+  
+}
+
+resource "aws_acm_certificate_validation" "cloudfrontACMValidation" {
+  provider = aws.cloudfrontRegion
+  certificate_arn = aws_acm_certificate.cloudfront.arn
+  validation_record_fqdns = [for r in aws_route53_record.cloudfrontValidation : r.fqdh]
+  
+}
+
+
+# Origin secret password generation
+resource "random_password" "origin_secret" {
+  length = 32
+  special = false
+  
+}
+
+
+# Modules
 # compute
 module "compute" {
   source = "../../modules/compute"
@@ -15,8 +57,11 @@ module "compute" {
   instance_type = var.instance_type
   volume_size = var.volume_size
   volume_type = var.volume_type
+  db_secret_arn = module.database.db_secret_arn
+  origin_secret = random_password.origin_secret.result
     
 }
+
 
 #
 module "security" {
@@ -41,6 +86,20 @@ module "database" {
 
 module "frontend" {
   source = "../../modules/frontend"
+
+  providers = {
+    aws = aws              # default region - (ap-south-1)
+    aws.cloudfrontRegion = aws.cloudfrontRegion   # waf region - (us-east-1)
+
+  }
+
+  env = var.env
+  api_origin_domain = var.api_origin_domain
+  frontend_domains_names = var.frontend_domains_names
+  cloudfront_certificate_arn = aws_acm_certificate.cloudfront.arn
+  origin_secret = random_password.origin_secret.result
+
+
 
 }
 

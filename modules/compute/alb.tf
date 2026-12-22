@@ -1,3 +1,4 @@
+# ALB certificate
 data "aws_acm_certificate" "albCertificate" {
     domain = var.app_domain_name
     statuses = ["ISSUED"]
@@ -6,6 +7,7 @@ data "aws_acm_certificate" "albCertificate" {
 }
 
 
+# Load Balancer
 resource "aws_lb" "myProjectLoadBalancer" {
     name = "${var.env}-My-3-Tier-Load-Balancer"
     internal = false
@@ -22,6 +24,7 @@ resource "aws_lb" "myProjectLoadBalancer" {
   
 }
 
+# Application Load balancer target group
 resource "aws_lb_target_group" "albTargetGroup" {
     name = "${var.env}-Backend-Target-Group"
     port = var.app_port
@@ -48,6 +51,8 @@ resource "aws_lb_target_group" "albTargetGroup" {
   
 }
 
+# Application Load Balancer listener
+# listen to HTTPS
 resource "aws_alb_listener" "myHTTPS" {
     load_balancer_arn = aws_lb.myProjectLoadBalancer.arn
 
@@ -58,9 +63,32 @@ resource "aws_alb_listener" "myHTTPS" {
     ssl_policy = "ELBSecurityPolicy-TLS13-1-2-2021-06"
 
     default_action {
-      type = "forward"
-      target_group_arn = aws_lb_target_group.albTargetGroup.arn
+      type = "fixed-response"
+      fixed_response {
+        content_type = "text/plain"
+        message_body = "Forbidden"
+        status_code = "403"
+      }
     }
+}
+
+# ALB  listener rule 
+resource "aws_alb_listener_rule" "from_cloudfront" {
+  listener_arn = aws_alb_listener.myHTTPS.arn
+  priority = 10
+
+  action {
+    type = "forward"
+    target_group_arn = aws_lb_target_group.albTargetGroup.arn
+  }
+
+  condition {
+    http_header {
+      http_header_name = "X-Origin-Verify"
+      values = [ var.origin_secret ]
+    }
+  }
+  
 }
 
 # HTTP redirect to HTTPS

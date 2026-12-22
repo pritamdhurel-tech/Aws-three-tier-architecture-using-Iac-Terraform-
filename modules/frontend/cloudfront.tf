@@ -95,6 +95,8 @@ resource "aws_cloudfront_distribution" "myCloudfrontDistribution" {
     enabled = true
     is_ipv6_enabled = true
     comment = "${var.env} Three-Tier Architecture Application."
+    web_acl_id = aws_wafv2_web_acl.projectWAF.arn
+    price_class = "PriceClass_200"
 
     default_root_object = "index.html"
 
@@ -106,10 +108,6 @@ resource "aws_cloudfront_distribution" "myCloudfrontDistribution" {
       origin_id = "s3-frontend-origin"
 
       origin_access_control_id = aws_cloudfront_origin_access_control.s3OriginAccessControl.id
-
-      s3_origin_config {
-        origin_access_identity = ""
-      }
 
     }
 
@@ -127,6 +125,11 @@ resource "aws_cloudfront_distribution" "myCloudfrontDistribution" {
 
         origin_ssl_protocols = ["TLSv1.2"]
       }
+
+      custom_header {
+        name = "X-Origin-Verify"
+        value = var.origin_secret
+      }
     }
 
 
@@ -139,7 +142,7 @@ resource "aws_cloudfront_distribution" "myCloudfrontDistribution" {
       allowed_methods = [
         "GET",
         "HEAD",
-        "OPTIONs"
+        "OPTIONS"
       ]
 
       cached_methods = [
@@ -150,6 +153,11 @@ resource "aws_cloudfront_distribution" "myCloudfrontDistribution" {
       cache_policy_id = aws_cloudfront_cache_policy.frontendCachePolicy.id
 
       compress = true
+
+      function_association {
+        event_type = "viewer-request"
+        function_arn = aws_cloudfront_function.spaRewrite.arn
+      }
 
     }
 
@@ -184,21 +192,6 @@ resource "aws_cloudfront_distribution" "myCloudfrontDistribution" {
 
     }
 
-    # Error Handeling for VITA SPA
-    custom_error_response {
-      error_code = 403
-      response_code = 200
-      response_page_path = "/index.html"
-      error_caching_min_ttl = 0
-    }
-
-    custom_error_response {
-      error_code = 404
-      response_code = 200
-      response_page_path = "/index.html"
-      error_caching_min_ttl = 0
-    }
-
     # Restrictions
 
     restrictions {
@@ -229,12 +222,24 @@ resource "aws_cloudfront_distribution" "myCloudfrontDistribution" {
       
     }
 
-    price_class = "PriceClass_100"
-
     tags = {
       Name = "${var.env}-My-Project-Cloudfront"
       Environment = var.env
     }
 
   
+}
+
+
+resource "aws_cloudfront_function" "spaRewrite" {
+  name = "${var.env}-3-tier-application-spa-rewrite"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code = <<-EOT
+  function handler(event) {
+  var r = event.request;
+  if (!r.uri.includes('.')) { r.uri = '/index.html'; }
+  return r;
+  }
+  EOT
 }

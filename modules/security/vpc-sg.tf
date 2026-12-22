@@ -1,3 +1,8 @@
+# Retrieve cloudfront prefix list
+data "aws_ec2_managed_prefix_list" "cloudfront" {
+  name = "com.amazonaws.global.cloudfront.origin-facing"
+}
+
 # Security Groups for ALB
 resource "aws_security_group" "my-Alb-Security-Group" {
     name = "${var.env}-My-Project-Application-load-Balancer-SG"
@@ -13,7 +18,9 @@ resource "aws_security_group" "my-Alb-Security-Group" {
         # For initial testing only.
         # Restricting this to CloudFront origin-facing IP ranges
         # or use CloudFront VPC origin with private ALB
-        cidr_blocks = ["0.0.0.0/0"]
+        # cidr_blocks = ["0.0.0.0/0"]
+
+        prefix_list_ids = [data.aws_ec2_managed_prefix_list.cloudfront.id]
 
     }
 

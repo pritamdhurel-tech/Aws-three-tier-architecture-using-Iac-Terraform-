@@ -58,3 +58,27 @@ variable "database_subnets_cidrs" {
     description = "This is the cidr block for database subnets."
     type = list(string)
 }
+
+variable "api_origin_domain" {
+  description = "This is the domain of cloudfront pointed to the api origin"
+  type = string
+}
+
+variable "frontend_domains_names" {
+  description = "This is the domains for Route 53 to route traffic to the cloudfront to get the page."
+  type = list(string)
+}
+
+
+# variable "cloudfront_certificate_arn" {
+#     description = "This is the arn of certificated for cloudfront on us-east-1 by acm"
+#     type = string
+  
+# }
+
+# 
+# variable "origin_secret" {
+#     description = "This is the origin secret of certificate."
+#     type = string
+  
+# }
