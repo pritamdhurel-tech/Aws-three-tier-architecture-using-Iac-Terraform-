@@ -4,7 +4,7 @@ variable "env" {
   
 }
 
-variable "aws_domain_name" {
+variable "app_domain_name" {
     description = "This is the domain name to resolve the public ip of alb."
     type = string
   
@@ -69,6 +69,10 @@ variable "frontend_domains_names" {
   type = list(string)
 }
 
+variable "cloudfront_domain" {
+  description = "This is the domain name of the hosted zone."
+  type = string
+}
 
 # variable "cloudfront_certificate_arn" {
 #     description = "This is the arn of certificated for cloudfront on us-east-1 by acm"

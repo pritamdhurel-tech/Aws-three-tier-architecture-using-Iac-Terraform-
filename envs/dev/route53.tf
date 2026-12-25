@@ -1,7 +1,7 @@
 
 # Route 53
 locals {
-  domain = "pritam.com.np"
+  domain = var.cloudfront_domain
 }
 
 data "aws_route53_zone" "thisZone" {

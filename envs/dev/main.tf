@@ -27,7 +27,7 @@ resource "aws_route53_record" "cloudfrontValidation" {
 resource "aws_acm_certificate_validation" "cloudfrontACMValidation" {
   provider = aws.cloudfrontRegion
   certificate_arn = aws_acm_certificate.cloudfront.arn
-  validation_record_fqdns = [for r in aws_route53_record.cloudfrontValidation : r.fqdh]
+  validation_record_fqdns = [for r in aws_route53_record.cloudfrontValidation : r.fqdn]
   
 }
 
@@ -50,7 +50,7 @@ module "compute" {
   alb_sg_id = module.security.alb_sg_id
   public_subnet_ids = module.network.public_subnet_ids
   app_port = module.security.app_port
-  app_domain_name = var.aws_domain_name
+  app_domain_name = var.app_domain_name
   app_tier_sg_id = module.security.app_tier_sg_id
   # db_secret_arn 
   private_subnet_ids = module.network.private_subnet_ids
